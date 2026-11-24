@@ -412,9 +412,12 @@ sub http_daemon {
 					{ name => 'content-length',
 						value => 10 },
 				]}, $sid);
-				$c->h2_body('0123456789');
+
+				# GOAWAY before END_STREAM, so that the connection
+				# is not cached before nginx sees it
 
 				$c->h2_goaway(0, $sid, 0);
+				$c->h2_body('0123456789');
 				last;
 
 			} elsif ($uri =~ m/control/) {
